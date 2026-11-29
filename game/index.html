@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIMBERFALL — 12 bridge spans, 8 quake trials, collapse physics</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #2c3a2a; font-family: Verdana, sans-serif; color: #f2ead8; }
+  #wrap { width: 1280px; margin: 0 auto; background: #2c3a2a; }
+  header { display: flex; align-items: baseline; gap: 16px; padding: 10px 12px 4px; }
+  header h1 { margin: 0; font-size: 30px; letter-spacing: 2px; color: #ffd98a; }
+  header .tag { font-size: 14px; color: #cfe0b8; }
+  #hud-challenge { margin-left: auto; font-size: 15px; font-weight: bold; color: #fff; }
+  #modes { display: flex; gap: 8px; padding: 4px 12px; }
+  #modes button, .toolbar button, #actions button {
+    font-family: Verdana, sans-serif; font-size: 13px; font-weight: bold;
+    background: #4a5d3a; color: #f2ead8; border: 2px solid #7a8a5a;
+    border-radius: 6px; padding: 7px 10px; cursor: pointer;
+  }
+  #modes button:hover, .toolbar button:hover, #actions button:hover { background: #5d7347; }
+  #modes button.active, .toolbar button.active { background: #e8a13c; color: #2c1e08; border-color: #ffd98a; }
+  .toolbar { display: flex; gap: 6px; padding: 6px 12px; flex-wrap: wrap; background: #24301f; }
+  .toolbar button span { display: block; font-size: 10px; font-weight: normal; color: #d8e6c8; }
+  .toolbar button.active span { color: #2c1e08; }
+  #actions { display: flex; gap: 8px; padding: 6px 12px; align-items: center; }
+  #btn-test { background: #2e7d32 !important; font-size: 15px !important; padding: 9px 16px !important; }
+  #stage { position: relative; width: 1280px; height: 720px; }
+  #game { display: block; width: 1280px; height: 720px; background: #8fc7e8; }
+  #result-banner {
+    display: none; position: absolute; top: 300px; left: 50%; transform: translateX(-50%);
+    font-size: 34px; font-weight: bold; padding: 14px 28px; border-radius: 10px;
+    background: rgba(20, 30, 16, 0.88); color: #ffd98a; border: 3px solid #ffd98a;
+  }
+  #result-banner.fail { color: #ff9a7a; border-color: #ff9a7a; }
+  #statusbar { display: flex; gap: 18px; align-items: center; padding: 8px 12px; font-size: 14px; background: #1e2818; }
+  #hud-hint { flex: 1; color: #ffe9a8; }
+  #stability-wrap { width: 160px; height: 12px; background: #111; border-radius: 6px; overflow: hidden; }
+  #stability-bar { height: 100%; width: 100%; background: #4caf50; }
+  #keys { padding: 6px 12px 12px; font-size: 12px; color: #b8c8a8; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1 id="hud-title">TIMBERFALL</h1>
+    <span class="tag">12 bridge spans · 8 quake trials · wind gusts &amp; collapse physics</span>
+    <span id="hud-challenge">Span 1/12</span>
+  </header>
+  <div id="modes">
+    <button id="mode-span" class="active">BRIDGE SPANS</button>
+    <button id="mode-quake">QUAKE TRIALS</button>
+    <button id="mode-sandbox">SANDBOX</button>
+    <span id="hud-mode" style="margin-left:auto;align-self:center;font-weight:bold;">BRIDGE SPANS</span>
+  </div>
+  <div class="toolbar" id="toolbar">
+    <button id="tool-wood">Wood Beam <span>1 · $4 / 20px</span></button>
+    <button id="tool-steel">Steel Beam <span>2 · $10 / 20px</span></button>
+    <button id="tool-plank">Plank <span>3 · $3 / 20px</span></button>
+    <button id="tool-rope">Rope <span>4 · $2 / 20px</span></button>
+    <button id="tool-ball">Weight Ball <span>5 · $20 each</span></button>
+    <button id="tool-erase">Eraser <span>6 · half refund</span></button>
+    <button id="tool-wind">Wind Gust <span>7 · free</span></button>
+    <button id="tool-quake">Quake! <span>8 · free</span></button>
+  </div>
+  <div id="actions">
+    <button id="btn-test">TEST (Space)</button>
+    <button id="btn-example">Load Example Truss (R)</button>
+    <button id="btn-clear">Clear (Del)</button>
+    <button id="btn-next">Next Challenge (N)</button>
+    <span id="hud-budget" style="margin-left:auto;font-weight:bold;">$420 / $420</span>
+    <span id="hud-score">Score 0 · Spans 0/12</span>
+  </div>
+  <div id="stage">
+    <canvas id="game" width="1280" height="720" aria-label="TIMBERFALL: build bridges and towers from timber beams, then test them against gravity, wind and earthquakes"></canvas>
+    <div id="result-banner"></div>
+  </div>
+  <div id="statusbar">
+    <span id="hud-stability">Stability 100%</span>
+    <div id="stability-wrap"><div id="stability-bar"></div></div>
+    <span id="hud-wind">Wind calm</span>
+    <span id="hud-hint">Build a bridge, then press TEST.</span>
+  </div>
+  <div id="keys">Mouse: drag joint-to-joint to place beams (snaps to grid) · Keys 1–8 tools · Space test · R example · Del clear · G gust · Q quake · N next challenge · Beams glow green → amber → red as they strain, then snap.</div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
